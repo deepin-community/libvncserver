@@ -1,3 +1,11 @@
+libvncserver (0.9.15+dfsg-1+deb13u2deepin1) trixie; urgency=medium
+
+  * debian/patches:
+    + CVE-2026-157866: Add 0005_CVE-2026-157866.patch fixing a heap-based
+      buffer overflow in the Tight encoder (GHSA-h6cx-vwvv-2xf4).
+
+ -- liujinchang <liujinchang@uniontech.com>  Wed, 23 Dec 2026 17:40:00 +0800
+
 libvncserver (0.9.15+dfsg-1+deb13u2) trixie; urgency=medium
 
   * Team upload.
