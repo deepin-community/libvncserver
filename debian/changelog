@@ -1,3 +1,14 @@
+libvncserver (0.9.15+dfsg-1+deb13u2deepin2) trixie; urgency=medium
+
+  * debian/patches:
+    + Backport remaining upstream security fixes: GHSA-8hxq-pj3x-c2pj
+      (f0f6ee7, 916ef58), GHSA-vw2g-fhj8-cq76 (eb17538),
+      GHSA-q4cx-772p-wppx (f4c8796), ZRLE raw subtile bounds (ce30cef),
+      Tight JPEG decode buffer bounds (8783602) and websockets hybi
+      read length fix (c457322).
+
+ -- liujinchang <liujinchang@uniontech.com>  Fri, 25 Dec 2026 10:00:00 +0800
+
 libvncserver (0.9.15+dfsg-1+deb13u2deepin1) trixie; urgency=medium
 
   * debian/patches:

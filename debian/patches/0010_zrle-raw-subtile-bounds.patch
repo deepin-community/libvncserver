@@ -1,0 +1,21 @@
+Description: backport ce30cef: bounds-check the raw ZRLE subtile
+Origin: upstream, https://github.com/LibVNC/libvncserver/commit/ce30cef78721e6b64e59e9df8db40c504fe459e0
+Last-Update: 2026-12-24
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+diff --git a/src/libvncclient/zrle.c b/src/libvncclient/zrle.c
+index 6859519ff..bf2e8980e 100644
+--- a/src/libvncclient/zrle.c
++++ b/src/libvncclient/zrle.c
+@@ -278,6 +278,11 @@ static int HandleZRLETile(rfbClient* client,
+ 				for(i=x; i<x+w; i++,buffer+=REALBPP/8)
+ 					((CARDBPP*)client->frameBuffer)[j+i] = UncompressCPixel(buffer);
+ #else
++			if(1+w*h*REALBPP/8>buffer_length) {
++				rfbClientLog("expected %d bytes, got only %d (%dx%d)\n",1+w*h*REALBPP/8,buffer_length,w,h);
++				return -3;
++			}
++
+ 			client->GotBitmap(client, buffer, x, y, w, h);
+ 			buffer+=w*h*REALBPP/8;
+ #endif
