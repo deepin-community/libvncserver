@@ -3,3 +3,10 @@
 0003_CVE-2026-44988.patch
 0004_CVE-2026-50538.patch
 0005_CVE-2026-157866.patch
+0006_GHSA-8hxq-pj3x-c2pj-1.patch
+0007_GHSA-8hxq-pj3x-c2pj-2.patch
+0008_GHSA-vw2g-fhj8-cq76.patch
+0009_GHSA-q4cx-772p-wppx.patch
+0010_zrle-raw-subtile-bounds.patch
+0011_tight-jpeg-decode-buffer-bounds.patch
+0012_websockets-hybi-negative-read-length.patch

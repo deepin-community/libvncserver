@@ -1,0 +1,55 @@
+Description: backport GHSA-8hxq-pj3x-c2pj (part 2): keep departing clients off freed scaled copies
+Origin: upstream, https://github.com/LibVNC/libvncserver/commit/916ef582976cc0ef3a39bb109a3c2d1a36bac70f
+Bug: https://github.com/LibVNC/libvncserver/security/advisories/GHSA-8hxq-pj3x-c2pj
+Last-Update: 2026-12-24
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+diff --git a/src/libvncserver/main.c b/src/libvncserver/main.c
+index 3286d9734..6edf4645d 100644
+--- a/src/libvncserver/main.c
++++ b/src/libvncserver/main.c
+@@ -1112,6 +1112,8 @@ void rfbNewFramebuffer(rfbScreenInfoPtr screen, char *framebuffer,
+   rfbBool format_changed = FALSE;
+   rfbClientIteratorPtr iterator;
+   rfbClientPtr cl;
++  extern rfbClientIteratorPtr
++    rfbGetClientIteratorWithClosed(rfbScreenInfoPtr rfbScreen);
+ 
+   /* All framebuffer size fields in rfbScreenInfo are signed ints. */
+   if (width <= 0 || height <= 0 || width > 65535 || height > 65535 ||
+@@ -1134,8 +1136,10 @@ void rfbNewFramebuffer(rfbScreenInfoPtr screen, char *framebuffer,
+   /* A scaled cache describes the old geometry and pixel format.  Move
+      every client back to the primary screen before freeing any cache.
+      rfbScalingSetup also takes sendMutex, so it cannot reuse a cache
+-     while this transition is in progress. */
+-  iterator = rfbGetClientIterator(screen);
++     while this transition is in progress.  Clients whose socket is
++     already closed count too: they keep their copy until
++     rfbClientConnectionGone() moves them off it. */
++  iterator = rfbGetClientIteratorWithClosed(screen);
+   while ((cl = rfbClientIteratorNext(iterator))) {
+     LOCK(cl->updateMutex);
+     if (cl->scaledScreen != screen) {
+diff --git a/src/libvncserver/rfbserver.c b/src/libvncserver/rfbserver.c
+index 0b39f4f6e..52068065d 100644
+--- a/src/libvncserver/rfbserver.c
++++ b/src/libvncserver/rfbserver.c
+@@ -619,6 +619,18 @@ rfbClientConnectionGone(rfbClientPtr cl)
+     int i;
+ #endif
+ 
++    /* Move off a scaled copy of the frame buffer while still in the client
++       list.  rfbNewFramebuffer() frees every copy once it has moved all
++       listed clients back to the primary screen, holding cursorMutex for
++       that, so a client it can no longer find must not use a copy. */
++    LOCK(cl->screen->cursorMutex);
++    if (cl->scaledScreen != NULL && cl->scaledScreen != cl->screen) {
++        cl->scaledScreen->scaledScreenRefCount--;
++        cl->screen->scaledScreenRefCount++;
++        cl->scaledScreen = cl->screen;
++    }
++    UNLOCK(cl->screen->cursorMutex);
++
+     LOCK(rfbClientListMutex);
+ 
+     if (cl->prev)
